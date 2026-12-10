@@ -32,9 +32,31 @@ def _env_value(path: Path, key: str) -> str | None:
     return None
 
 
+def _policy_allows(message: str) -> bool:
+    """Ask the harness notify policy (the Discord switches, mutes and quiet
+    hours of the MIST Console dashboard). `discord-dm --gate` exits 3 when the
+    policy dropped the message or holds it for later. It fails open: with no
+    harness, or a gate that does not answer, the DM goes out."""
+    gate = HARNESS / "bin" / "discord-dm"
+    if not gate.exists():
+        return True
+    try:
+        r = subprocess.run([str(gate), "--gate"], input=message, text=True,
+                           capture_output=True, timeout=15, check=False)
+    except Exception as e:  # noqa: BLE001
+        log.warning("notify policy gate did not answer: %s", e)
+        return True
+    if r.returncode == 3:
+        log.info("discord: %s", (r.stderr or "").strip() or "the notify policy took the message")
+        return False
+    return True
+
+
 def discord(message: str, cfg: dict) -> bool:
     d = (cfg.get("notify") or {}).get("discord") or {}
     if not d.get("enabled", True):
+        return False
+    if not _policy_allows(message[:1900]):
         return False
     token = os.environ.get("DISCORD_BOT_TOKEN") or _env_value(Path(os.path.expanduser(
         d.get("token_file") or "~/.claude/channels/discord/.env")), "DISCORD_BOT_TOKEN")
