@@ -1,6 +1,6 @@
 # Penny Lane
 
-Retired on 2026-12-30 and archived. The jobs no longer run and the public page is offline. Its last version is on the `gh-pages` branch.
+Retired on 2026-12-30 and archived. The jobs no longer run and the public page is offline. Its last version is on the `site-archive` branch.
 
 Per-store clearance and penny-item detection for Home Depot, Lowe's, Dollar
 General and Walmart. A "penny item" is a product whose register price has
